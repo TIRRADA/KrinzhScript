@@ -1,22 +1,22 @@
 #include "mainwindow.h"
+#include "core/lexer.h"
 
 #include <QApplication>
-#include <QLocale>
-#include <QTranslator>
+#include <QDebug>
+#include <QStyleFactory>
 
 int main(int argc, char *argv[])
 {
+#ifdef Q_OS_WIN
+    qputenv("QT_QPA_PLATFORM", "windows:darkmode=0");
+#endif
     QApplication a(argc, argv);
+    a.setStyle(QStyleFactory::create("Fusion"));
 
-    QTranslator translator;
-    const QStringList uiLanguages = QLocale::system().uiLanguages();
-    for (const QString &locale : uiLanguages) {
-        const QString baseName = "KrinzhScript_" + QLocale(locale).name();
-        if (translator.load(":/i18n/" + baseName)) {
-            a.installTranslator(&translator);
-            break;
-        }
-    }
+    krz::Lexer lexer("drob = 0.14 + 'abc';");
+    for (const krz::Token &t : lexer.tokenize())
+        qDebug() << t.line << t.column << krz::typeName(t.type) << t.text.c_str();
+
     MainWindow w;
     w.show();
     return a.exec();
