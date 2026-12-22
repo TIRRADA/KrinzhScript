@@ -4,6 +4,9 @@ greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
 CONFIG += c++17
 
+DEFINES += PROJECT_DIR=\\\"$$PWD\\\"
+DISTFILES += programm.txt
+
 # чтобы MSVC правильно читал UTF-8 в исходниках (на MinGW не мешает)
 msvc {
     QMAKE_CXXFLAGS += /utf-8
@@ -25,3 +28,6 @@ FORMS += \
 qnx: target.path = /tmp/$${TARGET}/bin
 else: unix:!android: target.path = /opt/$${TARGET}/bin
 !isEmpty(target.path): INSTALLS += target
+
+DISTFILES += \
+    ../../Downloads/programm.txt
