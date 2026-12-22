@@ -1,4 +1,4 @@
-#include "lexer.h"
+ #include "lexer.h"
 #include <array>
 #include <utility>
 
@@ -281,10 +281,12 @@ Token Lexer::lexOperator() {
         if(peek(1) == '=' && peek(2) == '=') return many(TokenType::NotEq, 3);
         break;
     case '<':
-        if(peek(1) == '=') return many(TokenType::LessEq, 2);
+        if (peek(1) == '<') return many(TokenType::ShiftOut, 2);
+        if (peek(1) == '=') return many(TokenType::LessEq, 2);
         return one(TokenType::Less);
     case '>':
-        if(peek(1) == '=') return many(TokenType::GreaterEq, 2);
+        if (peek(1) == '>') return many(TokenType::ShiftIn, 2);
+        if (peek(1) == '=') return many(TokenType::GreaterEq, 2);
         return one(TokenType::Greater);
     case 0xC2:
         if(peek(1) == static_cast<char>(0xAB)) return many(TokenType::ShiftOut, 2);

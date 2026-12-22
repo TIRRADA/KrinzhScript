@@ -1,0 +1,14 @@
+celoe fact(celoe n) {
+    mozhet (n <= 1) {
+        verny 1;
+    }
+    inache {
+        verny n * fact(n - 1);
+    }
+}
+
+pustota glavnoe() {
+    celoe x;
+    kormi >> x >> 12.26.35;
+    vypluni << fact(x);
+}
