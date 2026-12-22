@@ -13,10 +13,10 @@ int main(int argc, char *argv[])
     QApplication a(argc, argv);
     a.setStyle(QStyleFactory::create("Fusion"));
 
-    krz::Lexer lexer("drob = 0.14 + 'abc';");
-    for (const krz::Token &t : lexer.tokenize())
+    krz::Lexer lexer("celoe x = 5 + 3.14 <= drob !== staya;");
+    for (const krz::Token &t : lexer.tokenize()){
         qDebug() << t.line << t.column << krz::typeName(t.type) << t.text.c_str();
-
+    }
     MainWindow w;
     w.show();
     return a.exec();

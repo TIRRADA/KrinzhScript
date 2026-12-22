@@ -5,9 +5,15 @@
 namespace krz {
 namespace {
 
-bool isLetter(char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'); }
-bool isDigit(char c)  { return c >= '0' && c <= '9'; }
-bool isUtf8Continuation(char c) { return (static_cast<unsigned char>(c) & 0xC0) == 0x80; }
+bool isLetter(char c) {
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+}
+bool isDigit(char c) {
+    return c >= '0' && c <= '9';
+}
+bool isUtf8Continuation(char c) {
+    return (static_cast<unsigned char>(c) & 0xC0) == 0x80;
+}
 
 char unescape(char c) {
     switch (c) {
@@ -55,7 +61,9 @@ public:
         int cur = 0;
         for (char ch : word) {
             int next = m_nodes[cur].next[static_cast<unsigned char>(ch)];
-            if (next < 0) return TokenType::Identifier;
+            if (next < 0){
+                return TokenType::Identifier;
+            }
             cur = next;
         }
         return m_nodes[cur].terminal ? m_nodes[cur].type : TokenType::Identifier;
@@ -94,7 +102,10 @@ const KeywordTrie &keywords() {
 }
 
 Lexer::Lexer(std::string source) : m_src(std::move(source)) {
-    if (m_src.size() >= 3 && static_cast<unsigned char>(m_src[0]) == 0xEF && static_cast<unsigned char>(m_src[1]) == 0xBB && static_cast<unsigned char>(m_src[2]) == 0xBF){
+    if (m_src.size() >= 3 &&
+        static_cast<unsigned char>(m_src[0]) == 0xEF &&
+        static_cast<unsigned char>(m_src[1]) == 0xBB &&
+        static_cast<unsigned char>(m_src[2]) == 0xBF){
         m_pos = 3;
     }
 }
@@ -105,16 +116,25 @@ char Lexer::peek(size_t offset) const {
 
 char Lexer::advance() {
     char c = m_src[m_pos++];
-    if (c == '\n') { ++m_line; m_col = 1; }
-    else if (!isUtf8Continuation(c)) ++m_col;
+    if (c == '\n'){
+        m_line++;
+        m_col = 1;
+    }
+    else if (!isUtf8Continuation(c)){
+        m_col++;
+    }
     return c;
 }
 
 void Lexer::skipWhitespace() {
     while (!eof()) {
         char c = peek();
-        if (c == ' ' || c == '\t' || c == '\r' || c == '\n') advance();
-        else break;
+        if (c == ' ' || c == '\t' || c == '\r' || c == '\n'){
+            advance();
+        }
+        else{
+            break;
+        }
     }
 }
 
@@ -123,8 +143,7 @@ Token Lexer::make(TokenType type, std::string text, int line, int col) {
 }
 
 void Lexer::error(int line, int col, const std::string &message) {
-    m_errors.push_back("строка " + std::to_string(line) + ", столбец "
-                       + std::to_string(col) + ": " + message);
+    m_errors.push_back("строка " + std::to_string(line) + ", столбец " + std::to_string(col) + ": " + message);
 }
 
 std::vector<Token> Lexer::tokenize() {
@@ -148,18 +167,23 @@ std::vector<Token> Lexer::tokenize() {
 Token Lexer::lexIdentifier() {
     int line = m_line, col = m_col;
     std::string word;
-    while (isLetter(peek()) || isDigit(peek()) || peek() == '_')
+    while (isLetter(peek()) || isDigit(peek()) || peek() == '_'){
         word += advance();
+    }
     return make(keywords().lookup(word), word, line, col);
 }
 
 Token Lexer::lexNumber() {
     int line = m_line, col = m_col;
     std::string num;
-    while (isDigit(peek())) num += advance();
-    if (peek() == '.' && isDigit(peek(1))) {
-        num += advance();                       // '.'
-        while (isDigit(peek())) num += advance();
+    while (isDigit(peek())){
+        num += advance();
+    }
+    if (peek() == '.' && isDigit(peek(1))){
+        num += advance();
+        while (isDigit(peek())){
+            num += advance();
+        }
         return make(TokenType::DoubleLit, num, line, col);
     }
     return make(TokenType::IntLit, num, line, col);
@@ -170,16 +194,21 @@ Token Lexer::lexString() {
     advance();
     std::string value;
     while (true) {
-        if (eof() || peek() == '\n') {
+        if(eof() || peek() == '\n'){
             error(line, col, "строка не закрыта (нет закрывающей \")");
             return make(TokenType::Unknown, "\"" + value, line, col);
         }
         char c = advance();
-        if (c == '"') return make(TokenType::StringLit, value, line, col);
-        if (c == '\\') {
-            if (eof()) continue;
+        if(c == '"'){
+            return make(TokenType::StringLit, value, line, col);
+        }
+        if(c == '\\'){
+            if (eof()) {
+                continue;
+            }
             value += unescape(advance());
-        } else {
+        }
+        else{
             value += c;
         }
     }
@@ -188,24 +217,29 @@ Token Lexer::lexString() {
 Token Lexer::lexChar() {
     int line = m_line, col = m_col;
     advance();
-    if (eof() || peek() == '\n') {
+    if(eof() || peek() == '\n'){
         error(line, col, "символьный литерал не закрыт");
         return make(TokenType::Unknown, "'", line, col);
     }
-    if (peek() == '\'') {
+    if(peek() == '\''){
         advance();
         error(line, col, "пустой символьный литерал ''");
         return make(TokenType::Unknown, "''", line, col);
     }
     std::string value;
-    if (peek() == '\\') {
+    if(peek() == '\\'){
         advance();
-        if (!eof()) value += unescape(advance());
-    } else {
-        value += advance();
-        while (isUtf8Continuation(peek())) value += advance();
+        if(!eof()){
+            value += unescape(advance());
+        }
     }
-    if (peek() == '\'') {
+    else{
+        value += advance();
+        while(isUtf8Continuation(peek())){
+            value += advance();
+        }
+    }
+    if(peek() == '\''){
         advance();
         return make(TokenType::CharLit, value, line, col);
     }
@@ -215,10 +249,10 @@ Token Lexer::lexChar() {
 
 Token Lexer::lexOperator() {
     int line = m_line, col = m_col;
-    auto one = [&](TokenType t) {
+    auto one = [&](TokenType t){
         return make(t, std::string(1, advance()), line, col);
     };
-    auto many = [&](TokenType t, int n) {
+    auto many = [&](TokenType t, int n){
         std::string s;
         for (int i = 0; i < n; ++i) s += advance();
         return make(t, s, line, col);
@@ -241,27 +275,29 @@ Token Lexer::lexOperator() {
     case ':': return one(TokenType::Colon);
     case '@': return one(TokenType::At);
     case '=':
-        if (peek(1) == '=' && peek(2) == '=') return many(TokenType::Eq, 3);   // ===
+        if(peek(1) == '=' && peek(2) == '=') return many(TokenType::Eq, 3);
         return one(TokenType::Assign);
     case '!':
-        if (peek(1) == '=' && peek(2) == '=') return many(TokenType::NotEq, 3); // !==
+        if(peek(1) == '=' && peek(2) == '=') return many(TokenType::NotEq, 3);
         break;
     case '<':
-        if (peek(1) == '=') return many(TokenType::LessEq, 2);
+        if(peek(1) == '=') return many(TokenType::LessEq, 2);
         return one(TokenType::Less);
     case '>':
-        if (peek(1) == '=') return many(TokenType::GreaterEq, 2);
+        if(peek(1) == '=') return many(TokenType::GreaterEq, 2);
         return one(TokenType::Greater);
     case 0xC2:
-        if (peek(1) == static_cast<char>(0xAB)) return many(TokenType::ShiftOut, 2);
-        if (peek(1) == static_cast<char>(0xBB)) return many(TokenType::ShiftIn, 2);
+        if(peek(1) == static_cast<char>(0xAB)) return many(TokenType::ShiftOut, 2);
+        if(peek(1) == static_cast<char>(0xBB)) return many(TokenType::ShiftIn, 2);
         break;
     default:
         break;
     }
     std::string bad;
     bad += advance();
-    while (isUtf8Continuation(peek())) bad += advance();
+    while(isUtf8Continuation(peek())){
+        bad += advance();
+    }
     error(line, col, "неизвестный символ '" + bad + "'");
     return make(TokenType::Unknown, bad, line, col);
 }
