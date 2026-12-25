@@ -16,13 +16,15 @@ SOURCES += \
     main.cpp \
     mainwindow.cpp \
     core/lexer.cpp \
-    core/Parser.cpp
+    core/Parser.cpp \
+    core/semantic.cpp
 
 HEADERS += \
     mainwindow.h \
     core/token.h \
     core/lexer.h \
-    core/Parser.h
+    core/Parser.h \
+    core/semantic.h
 
 FORMS += \
     mainwindow.ui

@@ -8,7 +8,16 @@ celoe fact(celoe n) {
 }
 
 pustota glavnoe() {
-    celoe x;
-    kormi >> 0.2;
-    vypluni << fact()
+    celoe x = 5;
+    kormi >> x;
+    vypluni << fact(x);
+    kruti_baraban(celoe i = 0; i < x; i = i + 1){
+        x = x * 2;
+        mozhet(x > 1000){
+            svalivaem;
+        }
+        inache{
+            gonim_dalshe;
+        }
+    }
 }
