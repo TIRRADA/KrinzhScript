@@ -9,6 +9,6 @@ celoe fact(celoe n) {
 
 pustota glavnoe() {
     celoe x;
-    kormi >> x >> 12.26.35;
-    vypluni << fact(x);
+    kormi >> 0.2;
+    vypluni << fact()
 }

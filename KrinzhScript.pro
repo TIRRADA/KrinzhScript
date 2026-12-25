@@ -15,12 +15,14 @@ msvc {
 SOURCES += \
     main.cpp \
     mainwindow.cpp \
-    core/lexer.cpp
+    core/lexer.cpp \
+    core/Parser.cpp
 
 HEADERS += \
     mainwindow.h \
     core/token.h \
-    core/lexer.h
+    core/lexer.h \
+    core/Parser.h
 
 FORMS += \
     mainwindow.ui
