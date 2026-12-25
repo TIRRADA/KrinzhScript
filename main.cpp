@@ -17,6 +17,14 @@
 // false = только результат разбора
 static const bool kPrintTokens = true;
 
+static void printErrors(const QString &title, const std::vector<std::string> &errors)
+{
+    qDebug().noquote() << title;
+    for (const std::string &e : errors) {
+        qDebug().noquote() << QString("  ") + QString::fromStdString(e);
+    }
+}
+
 static void checkFile(const QString &path)
 {
     qDebug().noquote() << "=== " + path;
@@ -45,20 +53,23 @@ static void checkFile(const QString &path)
     }
 
     if (!lexer.errors().empty()) {
-        qDebug().noquote() << "Ошибки лексера:";
-        for (const std::string &e : lexer.errors())
-            qDebug().noquote() << QString("  ") + QString::fromStdString(e);
+        printErrors("Ошибки лексера:", lexer.errors());
         return;   // с битыми токенами парсер запускать смысла нет
     }
 
     // 2. синтаксический анализ
     krz::Parser parser(tokens);
-    if (parser.parse()) {
-        qDebug().noquote() << "Синтаксис верный";
+    if (!parser.parse()) {
+        printErrors("Синтаксические ошибки:", parser.errors());
+        return;   // семантику проверяем, только когда синтаксис верный
+    }
+    qDebug().noquote() << "Синтаксис верный";
+
+    // 3. семантический анализ (выполняется парсером по ходу разбора)
+    if (parser.semanticErrors().empty()) {
+        qDebug().noquote() << "Семантика верна";
     } else {
-        qDebug().noquote() << "Синтаксические ошибки:";
-        for (const std::string &e : parser.errors())
-            qDebug().noquote() << QString("  ") + QString::fromStdString(e);
+        printErrors("Семантические ошибки:", parser.semanticErrors());
     }
 }
 
@@ -69,13 +80,16 @@ int main(int argc, char *argv[])
     // без аргументов проверяем programm.txt из папки проекта,
     // иначе проверяем все файлы, переданные в аргументах
     QStringList paths;
-    for (int i = 1; i < argc; ++i)
+    for (int i = 1; i < argc; ++i) {
         paths << QString::fromLocal8Bit(argv[i]);
-    if (paths.isEmpty())
+    }
+    if (paths.isEmpty()) {
         paths << QString::fromUtf8(PROJECT_DIR) + "/programm.txt";
+    }
 
-    for (const QString &p : paths)
+    for (const QString &p : paths) {
         checkFile(p);
+    }
 
     // окна пока нет, поэтому цикл событий не нужен
     // (иначе программа не завершится сама)
